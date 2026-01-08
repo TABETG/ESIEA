@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Class: Spring Boot - Semaine 2 (Security & Error Handling)</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #8e44ad; /* Violet pour la sécurité */
+            --tp-color: #d35400; /* Orange pour le TP */
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #c0392b;
+            --bg-color: #f4f7f6;
+            --text-color: #2c3e50;
+            --code-bg: #282c34;
+            --code-text: #e5c07b;
+            --pro-tip-bg: #f5eef8;
+            --pro-tip-border: #9b59b6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            /* Police de base augmentée pour la projection */
+            font-size: 18px;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: white;
+            padding: 15px 30px;
+            border-bottom: 4px solid var(--accent-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        h1 { font-size: 1.6rem; color: var(--primary-color); font-weight: 800; }
+        .badge {
+            background: var(--accent-color); color: white;
+            padding: 5px 10px; border-radius: 6px; font-size: 0.9rem; text-transform: uppercase;
+            margin-left: 10px; vertical-align: middle; font-weight: bold;
+        }
+
+        .controls button {
+            padding: 10px 20px;
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .controls button:hover { background: #f8f9fa; border-color: #bbb; transform: translateY(-1px); }
+        .controls button.primary { background: var(--primary-color); color: white; border: none; }
+        .controls button.toggle-mode { background: #fff0f0; color: var(--danger-color); border-color: #fadbd8; }
+
+        /* --- MAIN --- */
+        #slide-container {
+            flex-grow: 1;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto;
+        }
+
+        .slide {
+            background: white;
+            width: 100%;
+            max-width: 1400px;
+            min-height: 85vh;
+            display: none;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .slide.active { display: flex; flex-direction: row; }
+
+        /* --- CONTENT AREAS --- */
+        .tech-panel {
+            flex: 2.5;
+            padding: 50px 60px;
+            overflow-y: auto;
+            border-right: 1px solid #eee;
+        }
+
+        .notes-panel {
+            flex: 0.8;
+            background: #fafbfc;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #e1e4e8;
+            min-width: 350px;
+            max-width: 450px;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h2 { font-size: 2.8rem; margin-bottom: 30px; color: var(--primary-color); letter-spacing: -1px; line-height: 1.1; }
+        h3 { font-size: 1.6rem; margin: 35px 0 20px 0; color: var(--accent-color); display: flex; align-items: center; }
+        h3::before { content: ''; display: inline-block; width: 8px; height: 32px; background: var(--accent-color); margin-right: 15px; border-radius: 4px; }
+
+        p, li { line-height: 1.6; font-size: 1.25rem; margin-bottom: 12px; color: #444; }
+        ul, ol { margin-left: 30px; }
+        li { margin-bottom: 10px; }
+
+        strong { color: var(--primary-color); font-weight: 800; }
+        .important-text { color: var(--danger-color); font-weight: bold; background: #fff0f0; padding: 0 5px; border-radius: 4px; }
+        .tp-header { color: var(--tp-color) !important; }
+        .tp-header::before { background: var(--tp-color) !important; }
+
+        /* --- CODE BLOCKS --- */
+        .code-wrapper { position: relative; margin-top: 20px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-radius: 10px; }
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 25px;
+            border-radius: 10px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            border: 1px solid #3e4451;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .copy-btn:hover { background: rgba(255,255,255,0.3); }
+
+        /* --- MERMAID DIAGRAMS --- */
+        .mermaid {
+            margin: 30px 0;
+            text-align: center;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        /* --- SPECIAL BLOCKS --- */
+        .pro-tip {
+            margin-top: 40px;
+            background: var(--pro-tip-bg);
+            border-left: 6px solid var(--pro-tip-border);
+            padding: 25px;
+            border-radius: 0 10px 10px 0;
+        }
+        .pro-tip h4 { color: #8e44ad; margin-bottom: 10px; font-size: 1.3rem; display: flex; align-items: center; }
+        .pro-tip p { font-size: 1.15rem; margin: 0; }
+
+        .note-card { padding: 30px; margin: 20px; border-radius: 12px; font-size: 1.1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+        .speech { background: #fffde7; border: 2px solid #fff59d; }
+        .child { background: #e3f2fd; border: 2px solid #90caf9; margin-top: auto; }
+
+        .role-badge {
+            display: inline-block; font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
+            padding: 4px 10px; border-radius: 20px; margin-bottom: 12px; letter-spacing: 0.5px;
+        }
+        .speech .role-badge { background: #f1c40f; color: #5d4037; }
+        .child .role-badge { background: #3498db; color: white; }
+
+        /* --- PROJECTION MODE --- */
+        body.projection-mode .notes-panel { display: none; }
+        body.projection-mode .tech-panel { flex: 1; border: none; padding: 60px 100px; }
+        body.projection-mode h2 { font-size: 3.5rem; }
+        body.projection-mode p, body.projection-mode li { font-size: 1.6rem; }
+        body.projection-mode pre { font-size: 1.4rem; }
+
+        /* --- PROGRESS --- */
+        .progress { height: 8px; background: #eee; width: 100%; position: fixed; top: 0; left: 0; z-index: 200; }
+        .bar { height: 100%; background: var(--success-color); width: 0%; transition: width 0.3s; }
+
+    </style>
+</head>
+<body>
+
+<div class="progress"><div class="bar" id="progress-bar"></div></div>
+
+<header>
+    <div>
+        <h1>Master Class Spring Boot <span class="badge">Semaine 2</span></h1>
+    </div>
+    <div class="controls">
+        <button onclick="toggleProjection()" class="toggle-mode" title="Masquer les notes">📽️ Mode Projection</button>
+        <button onclick="prevSlide()">❮ Précédent</button>
+        <span id="slide-count" style="margin: 0 20px; font-weight: bold; font-variant-numeric: tabular-nums; font-size: 1.2rem;"></span>
+        <button onclick="nextSlide()" class="primary">Suivant ❯</button>
+    </div>
+</header>
+
+<div id="slide-container">
+</div>
+
+<script>
+    // --- CONTENT DATA ---
+    const slides = [
+        // ==========================================
+        // PARTIE 1 : COURS THÉORIQUE
+        // ==========================================
+        {
+            title: "Objectif du jour (Security & Errors)",
+            section: "Cours 2",
+            tech: `
+                <h3>Rendre l'API "Pro"</h3>
+                <p>Nous allons transformer le prototype de la Semaine 1 en une application sécurisée et robuste.</p>
+                <ul>
+                    <li><strong>Gestion d'erreurs :</strong> Format stable (RFC 7807) pour validation, 404, etc.</li>
+                    <li><strong>Sécurité :</strong> JWT (JSON Web Token) + Rôles (ADMIN/AUTHOR/LEARNER).</li>
+                    <li><strong>Visibilité :</strong> Swagger public, endpoints API protégés.</li>
+                </ul>
+                <h3>Livrables techniques</h3>
+                <ul>
+                    <li><code>GlobalExceptionHandler</code> implémentant <code>ProblemDetail</code>.</li>
+                    <li>Implémentation <strong>HS256</strong> (Symmetric) pour ce monolithe.</li>
+                </ul>
+            `,
+            proTip: `Une API sans gestion d'erreur standardisée est un cauchemar pour le Frontend. C'est le premier point de friction dans une équipe Fullstack.`,
+            speech: `Aujourd’hui, on rend l’API "pro" : elle doit répondre proprement quand ça se passe mal (erreurs), et protéger les endpoints (sécurité). À la fin, vous aurez un login qui retourne un JWT, et des routes publiques/privées.`,
+            child: `On apprend à dire "non" poliment (erreurs propres) et à mettre des vigiles à l’entrée (sécurité).`
+        },
+        {
+            title: "Pourquoi standardiser les erreurs ?",
+            section: "Error Handling",
+            tech: `
+                <h3>Le Chaos vs L'Ordre</h3>
+                <p>Sans standard, chaque développeur renvoie une erreur différente (String, JSON custom, null...).</p>
+                <h3>Objectifs</h3>
+                <ul>
+                    <li><strong>Structure unique :</strong> Le Front sait toujours quel champ lire.</li>
+                    <li><strong>Sécurité :</strong> Messages utiles mais pas de StackTrace technique.</li>
+                    <li><strong>Standard :</strong> RFC 7807 <code>ProblemDetail</code> (Natif Spring 6+).</li>
+                </ul>
+            `,
+            proTip: `Ne réinventez pas la roue. <code>ProblemDetail</code> est désormais intégré à Spring Framework. Utilisez-le.`,
+            speech: `Sans standard, chaque endpoint renvoie des erreurs différentes → impossible à exploiter côté front, logs, monitoring. On veut que toutes les erreurs aient la même forme.`,
+            child: `Au lieu de crier "ça marche pas !", on remplit un formulaire clair : quoi, où, pourquoi.`
+        },
+        {
+            title: "Les Codes HTTP (Le Mapping)",
+            section: "HTTP Standards",
+            tech: `
+                <h3>Associer le bon code à la situation</h3>
+                <table border="1" style="border-collapse: collapse; width: 100%; border-color: #ddd; font-size: 1.2rem;">
+                    <tr style="background: #f8f9fa;"><th>Code</th><th>Signification</th><th>Contexte Spring</th></tr>
+                    <tr><td><strong>400</strong></td><td>Bad Request</td><td>Validation (@Valid), JSON malformé</td></tr>
+                    <tr><td><strong>401</strong></td><td>Unauthorized</td><td>Pas de token / Token expiré</td></tr>
+                    <tr><td><strong>403</strong></td><td>Forbidden</td><td>Token valide mais rôle insuffisant</td></tr>
+                    <tr><td><strong>404</strong></td><td>Not Found</td><td>Ressource ID inconnu</td></tr>
+                    <tr><td><strong>409</strong></td><td>Conflict</td><td>Duplication (Unique constraint)</td></tr>
+                    <tr><td><strong>500</strong></td><td>Internal Error</td><td>Bug non géré (NullPointer...)</td></tr>
+                </table>
+            `,
+            proTip: `Ne confondez jamais 401 et 403. C'est une question piège en entretien. 401 = "Qui es-tu ?". 403 = "Tu n'as pas le droit d'être ici".`,
+            speech: `On doit savoir associer chaque cas à un bon code HTTP. Si je demande un ID qui n'existe pas, je ne veux pas une 500, je veux une 404.`,
+            child: `401 : Tu n'as pas ta carte d'accès.<br>403 : Tu as une carte, mais pas la bonne (ex: salle des profs).`
+        },
+        {
+            title: "ProblemDetail : Le Standard",
+            section: "RFC 7807",
+            tech: `
+                <h3>Structure JSON Typique</h3>
+                <div class="code-wrapper"><pre>
+{
+  "type": "about:blank",
+  "title": "Validation failed",
+  "status": 400,
+  "detail": "Invalid request body",
+  "instance": "/api/lessons",
+  "errors": {
+    "title": ["must not be blank"],
+    "themeId": ["must not be null"]
+  }
+}</pre></div>
+                <ul>
+                    <li><code>title/status</code> : Lisible par l'humain et la machine.</li>
+                    <li><code>instance</code> : L'URI qui a causé l'erreur.</li>
+                    <li><code>errors</code> : Extension custom pour les détails de validation.</li>
+                </ul>
+            `,
+            proTip: `Spring remplit automatiquement beaucoup de ces champs si vous utilisez <code>ProblemDetail.forStatus(...)</code>.`,
+            speech: `Spring fournit ProblemDetail : c’est une réponse d’erreur standardisée. Regardez le JSON : on sait exactement quel champ a échoué.`,
+            child: `C’est une fiche "incident" : titre + gravité + explication + liste des champs à corriger.`
+        },
+        {
+            title: "@RestControllerAdvice : Centralisation",
+            section: "Code Pattern",
+            tech: `
+                <h3>Le "Catch-All" des Exceptions</h3>
+                <div class="code-wrapper"><pre>
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+  @ExceptionHandler(NotFoundException.class)
+  public ResponseEntity&lt;ProblemDetail&gt; notFound(NotFoundException ex, HttpServletRequest req) {
+      var pd = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+      pd.setTitle("Not found");
+      pd.setDetail(ex.getMessage());
+      pd.setInstance(URI.create(req.getRequestURI()));
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(pd);
+  }
+  // Idem pour ConflictException, MethodArgumentNotValidException...
+}</pre></div>
+            `,
+            proTip: `On ne veut PAS de try/catch dans les Controllers. Le Controller appelle le Service, et si le Service lance une exception, c'est ce Handler qui l'attrape.`,
+            speech: `On centralise la gestion des erreurs. C'est plus propre, plus maintenable.`,
+            child: `C’est le "bureau des réclamations" : tout le monde passe au même guichet, peu importe le problème.`
+        },
+        {
+            title: "Sécurité : AuthN vs AuthZ",
+            section: "Security Concepts",
+            tech: `
+                <div class="mermaid">
+                    graph LR
+                    U[User] -->|Login| AN(AuthN - Authentification)
+                    AN -->|Token JWT| AZ(AuthZ - Autorisation)
+                    AZ -->|Rôles| R1[Accès Autorisé]
+                    AZ -->|Pas le droit| R2[403 Forbidden]
+
+                    style AN fill:#d5f5e3,stroke:#2ecc71
+                    style AZ fill:#fadbd8,stroke:#e74c3c
+                </div>
+                <h3>Définitions</h3>
+                <ul>
+                    <li><strong>AuthN (Authentication) :</strong> "Qui es-tu ?" (Login / Token)</li>
+                    <li><strong>AuthZ (Authorization) :</strong> "As-tu le droit ?" (Rôles / Permissions)</li>
+                </ul>
+            `,
+            proTip: `Dans Spring Security, l'AuthN se fait souvent via un Provider, et l'AuthZ via la FilterChain ou des annotations @PreAuthorize.`,
+            speech: `Avant de coder, on clarifie : authentification ≠ autorisation. Résultat : pas authentifié = 401. Authentifié mais pas le droit = 403.`,
+            child: `AuthN = tu montres ta carte d’identité. AuthZ = on vérifie si tu peux entrer dans cette salle spécifique.`
+        },
+        {
+            title: "Les Rôles : Les Règles du Jeu",
+            section: "Business Rules",
+            tech: `
+                <h3>Définition des acteurs (Fil Rouge)</h3>
+                <ul>
+                    <li><strong>ADMIN :</strong> Super-utilisateur. Peut tout faire (CRUD Themes, Lessons).</li>
+                    <li><strong>AUTHOR :</strong> Créateur de contenu. Peut créer/modifier des Lessons.</li>
+                    <li><strong>LEARNER :</strong> Étudiant. Lecture seule (pour l'instant).</li>
+                    <li><strong>PUBLIC :</strong> Accès non authentifié (GET Lessons, Login, Swagger).</li>
+                </ul>
+            `,
+            proTip: `Commencez simple. Ne faites pas de tables de permissions complexes (ACL) si de simples rôles suffisent.`,
+            speech: `On définit des règles simples et cohérentes pour notre projet.`,
+            child: `ADMIN = le directeur. AUTHOR = le professeur. LEARNER = l'élève.`
+        },
+        {
+            title: "JWT : JSON Web Token",
+            section: "Standard",
+            tech: `
+                <h3>Structure d'un JWT</h3>
+                <p><code>Header . Payload . Signature</code></p>
+                <ul>
+                    <li><strong>Header :</strong> Algorithme (ex: HS256).</li>
+                    <li><strong>Payload (Claims) :</strong> Données (sub=user, exp=date, roles=[ADMIN]).</li>
+                    <li><strong>Signature :</strong> Garantit que le token n'a pas été modifié.</li>
+                </ul>
+                <div class="code-wrapper"><pre>Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIs...</pre></div>
+            `,
+            proTip: `Le Payload est encodé en Base64, pas chiffré ! Tout le monde peut le lire. Ne mettez JAMAIS de mot de passe dans un JWT.`,
+            speech: `JWT = un "badge" signé que le serveur donne au client après login. Le client doit le renvoyer à chaque requête.`,
+            child: `C’est un ticket de cinéma signé : tu peux le montrer à chaque contrôle pour prouver que tu as payé.`
+        },
+        {
+            title: "HS256 vs RS256",
+            section: "Cryptography",
+            tech: `
+                <h3>Deux façons de signer</h3>
+                <div class="mermaid">
+                    graph TD
+                    subgraph HS256 [HS256: Symmetric]
+                        K1[Secret Key] -->|Signe| T1[Token]
+                        T1 -->|Vérifie avec| K1
+                    end
+                    subgraph RS256 [RS256: Asymmetric]
+                        PR[Private Key] -->|Signe| T2[Token]
+                        T2 -->|Vérifie avec| PU[Public Key]
+                    end
+                    style HS256 fill:#fef9e7
+                    style RS256 fill:#e8f8f5
+                </div>
+                <ul>
+                    <li><strong>HS256 :</strong> Même clé pour signer et vérifier. Simple, rapide. (Bien pour Monolithe).</li>
+                    <li><strong>RS256 :</strong> Clé privée pour signer (Auth Service), clé publique pour vérifier (API). (Indispensable pour Microservices).</li>
+                </ul>
+            `,
+            proTip: `En Microservices, si on utilise HS256, on doit copier la clé secrète sur tous les services. C'est une faille de sécurité potentielle. RS256 résout ça.`,
+            speech: `HS256 = même clé pour fermer et ouvrir une porte. RS256 = une clé pour fermer (privée) et une clé "publique" que tout le monde peut avoir pour vérifier.`,
+            child: `HS256 c'est comme un code secret partagé. RS256 c'est comme une signature manuscrite : seul toi peux signer, mais tout le monde peut vérifier que c'est bien ta signature.`
+        },
+        {
+            title: "Spring Security : SecurityFilterChain",
+            section: "Configuration",
+            tech: `
+                <h3>La configuration Moderne (Spring Boot 3 / Security 6)</h3>
+                <div class="code-wrapper"><pre>
+@Bean
+SecurityFilterChain security(HttpSecurity http) throws Exception {
+  return http
+    .csrf(csrf -> csrf.disable()) // API Stateless = pas de CSRF
+    .authorizeHttpRequests(auth -> auth
+      .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+      .requestMatchers("/api/auth/**").permitAll()
+      .requestMatchers(HttpMethod.GET, "/api/lessons/**").permitAll()
+      .requestMatchers(HttpMethod.POST, "/api/themes/**").hasRole("ADMIN")
+      .requestMatchers(HttpMethod.POST, "/api/lessons/**").hasAnyRole("AUTHOR", "ADMIN")
+      .anyRequest().authenticated()
+    )
+    .oauth2ResourceServer(oauth -> oauth.jwt()) // Active la vérif JWT
+    .build();
+}</pre></div>
+            `,
+            proTip: `L'ordre des règles est important ! De la plus spécifique à la plus générale. Le <code>anyRequest().authenticated()</code> doit être à la fin.`,
+            speech: `Depuis Spring Security 6, on configure via SecurityFilterChain. On désactive CSRF (inutile pour les API REST) et on définit les règles d'accès.`,
+            child: `C’est la liste des consignes pour les vigiles : "Laissez passer tout le monde vers l'accueil (Login), mais vérifiez le badge rouge pour la salle des coffres (Admin)".`
+        },
+        {
+            title: "Émettre un Token (Login)",
+            section: "Implementation",
+            tech: `
+                <h3>Utilisation de JwtEncoder (Nimbus)</h3>
+                <div class="code-wrapper"><pre>
+// Service Auth
+Instant now = Instant.now();
+var claims = JwtClaimsSet.builder()
+    .subject(username)
+    .issuedAt(now)
+    .expiresAt(now.plusSeconds(1800)) // 30 min
+    .claim("roles", List.of("ADMIN"))
+    .build();
+
+return encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();</pre></div>
+            `,
+            proTip: `Le secret utilisé pour signer doit faire au moins 32 bytes (256 bits) pour l'algorithme HS256. Sinon ça plante au démarrage.`,
+            speech: `Le service Login vérifie le mot de passe, et si c'est bon, il fabrique le JWT avec les claims (infos) et le signe.`,
+            child: `Tu vas au guichet, tu donnes ton nom, on te donne un ticket valable 30 minutes.`
+        },
+
+        // ==========================================
+        // PARTIE 2 : TP DÉTAILLÉ
+        // ==========================================
+        {
+            title: "TP 2 : La Mission & Checklist",
+            section: "TP Noté - Start",
+            tech: `
+                <h3 class="tp-header">Votre Objectif</h3>
+                <p>Repartir du monolithe TP1 et implémenter la Sécurité (JWT) et la Gestion d'Erreurs (ProblemDetail).</p>
+
+                <h3 class="tp-header">✅ Critères de Validation (Notation)</h3>
+                <ul style="font-size:1.1rem">
+                    <li><strong>Erreurs :</strong>
+                        <ul>
+                            <li>Validation : Doit retourner <code>400 Bad Request</code> avec la liste des champs invalides.</li>
+                            <li>Not Found : Doit retourner <code>404</code> si l'ID n'existe pas.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Sécurité :</strong>
+                        <ul>
+                            <li>Swagger accessible publiquement sans token.</li>
+                            <li>POST Theme : Accessible uniquement avec <code>ROLE_ADMIN</code>.</li>
+                            <li>Preuve de sécurité : Démontrer un <strong>401</strong> (pas de token) et un <strong>403</strong> (mauvais rôle).</li>
+                        </ul>
+                    </li>
+                    <li><strong>Code :</strong> Pas de mot de passe en clair dans le code final.</li>
+                </ul>
+            `,
+            proTip: `Ne perdez pas de temps sur la base de données utilisateurs. Un login "mocké" (if user==admin) suffit pour l'instant. L'important c'est le mécanisme du JWT.`,
+            speech: `Voici votre contrat pour cet après-midi. Je vais tester votre API avec Postman. Si je vois une StackTrace Java dans la réponse d'erreur, c'est refusé. Si je peux créer un thème sans être Admin, c'est refusé.`,
+            child: `On vérifie le sac à dos avant de partir : on a la trousse de secours (Erreurs) et le cadenas (Sécurité).`
+        },
+        {
+            title: "TP 2 : Architecture Attendue",
+            section: "TP - Architecture",
+            tech: `
+                <h3 class="tp-header">Flux d'Authentification (Login)</h3>
+                <div class="mermaid">
+                    sequenceDiagram
+                        autonumber
+                        actor U as Client (Postman)
+                        participant C as AuthController
+                        participant S as AuthService
+                        participant J as JwtEncoder
+
+                        U->>C: POST /login {user, pass}
+                        C->>S: authenticate(user, pass)
+                        S->>S: Check Credentials (Mock/DB)
+                        S->>J: encode(Claims + Roles)
+                        J-->>S: JWT String (eyJh...)
+                        S-->>C: AuthResponse
+                        C-->>U: 200 OK + { accessToken }
+                </div>
+                <h3 class="tp-header">Flux Sécurisé (Validation)</h3>
+                <div class="mermaid">
+                    graph LR
+                    subgraph Spring Security
+                        F[Filter Chain] -->|Extrait Token| D{JwtDecoder}
+                        D -->|Signature Invalide| ERR[401 Unauth]
+                        D -->|Token Valide| R{Check Role}
+                    end
+
+                    A[Client + Header Bearer] --> F
+                    R -->|Role OK| S[Controller -> Service]
+                    R -->|Role KO| FOR[403 Forbidden]
+
+                    style ERR fill:#fadbd8,stroke:#e74c3c
+                    style FOR fill:#fadbd8,stroke:#e74c3c
+                    style S fill:#d5f5e3,stroke:#2ecc71
+                    style D fill:#f9e79f,stroke:#f1c40f,stroke-width:2px
+                </div>
+            `,
+            proTip: `Notez bien : Le <strong>JwtEncoder</strong> ne sert qu'au login. Le <strong>JwtDecoder</strong> travaille à chaque requête pour scanner le badge. Ce sont deux beans différents.`,
+            speech: `D'abord on demande le badge (Sequence Diagram). Ensuite, on utilise le badge pour passer les portiques (Flowchart).`,
+            child: `1. Je demande mon ticket au guichet.<br>2. Je montre mon ticket au contrôleur du train à chaque voyage.`
+        },
+        {
+            title: "TP Étape 1 : Gestion des Erreurs",
+            section: "TP - Step 1",
+            tech: `
+                <h3 class="tp-header">GlobalExceptionHandler</h3>
+                <p>Créez la classe <code>@RestControllerAdvice</code>.</p>
+                <div class="code-wrapper"><pre>
+// Gestionnaire pour la Validation (400)
+@ExceptionHandler(MethodArgumentNotValidException.class)
+public ResponseEntity&lt;ProblemDetail&gt; handleValidation(MethodArgumentNotValidException ex) {
+    ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+    pd.setTitle("Validation Error");
+
+    // Astuce Java Stream pour récupérer les erreurs de champs
+    Map&lt;String, String&gt; errors = new HashMap<>();
+    ex.getBindingResult().getFieldErrors().forEach(error ->
+        errors.put(error.getField(), error.getDefaultMessage())
+    );
+    pd.setProperty("errors", errors);
+    return ResponseEntity.badRequest().body(pd);
+}</pre></div>
+                <p>Ajoutez aussi le handler pour <code>NotFoundException</code> (404).</p>
+            `,
+            proTip: `Testez immédiatement ! Faites un POST avec un JSON vide. Si vous voyez le JSON standard, c'est gagné.`,
+            speech: `Commencez par ça. C'est rapide et ça assainit tout votre développement futur. Plus de logs rouges illisibles dans la console du navigateur.`,
+            child: `On installe le panneau d'affichage des problèmes.`
+        },
+        {
+            title: "TP Étape 2 : Config Sécurité (JWT)",
+            section: "TP - Step 2",
+            tech: `
+                <h3 class="tp-header">Configuration des Beans</h3>
+                <p>Dans <code>JwtConfig.java</code>, configurez l'encodeur et le décodeur HS256.</p>
+                <div class="code-wrapper"><pre>
+@Value("\${jwt.secret}") // Dans application.yml
+private String secretKey;
+
+@Bean
+public JwtEncoder jwtEncoder() {
+    SecretKey key = new SecretKeySpec(secretKey.getBytes(), "HmacSHA256");
+    JWKSource&lt;SecurityContext&gt; immutableSecret =
+        new ImmutableSecret&lt;&gt;(key);
+    return new NimbusJwtEncoder(immutableSecret);
+}
+
+@Bean
+public JwtDecoder jwtDecoder() {
+    SecretKey key = new SecretKeySpec(secretKey.getBytes(), "HmacSHA256");
+    return NimbusJwtDecoder.withSecretKey(key)
+        .macAlgorithm(MacAlgorithm.HS256).build();
+}</pre></div>
+            `,
+            proTip: `Attention : La clé secrète dans application.yml doit faire au moins <strong>32 caractères</strong> ! Sinon Spring Security refusera de démarrer.`,
+            speech: `C'est la partie "Plomberie". On prépare les outils pour signer (Encoder) et lire (Decoder) les tokens.`,
+            child: `On fabrique le tampon officiel du club.`
+        },
+        {
+            title: "TP Étape 3 : Le Login",
+            section: "TP - Step 3",
+            tech: `
+                <h3 class="tp-header">AuthService</h3>
+                <p>Générez le token avec les rôles.</p>
+                <div class="code-wrapper"><pre>
+public String login(String username, String password) {
+    // 1. Vérif password (Mock pour l'instant)
+    if (!"admin".equals(username)) throw new RuntimeException("Bad creds");
+
+    // 2. Création Claims
+    Instant now = Instant.now();
+    JwtClaimsSet claims = JwtClaimsSet.builder()
+            .issuer("self")
+            .issuedAt(now)
+            .expiresAt(now.plus(1, ChronoUnit.HOURS))
+            .subject(username)
+            .claim("roles", List.of("ADMIN")) // Rôle important !
+            .build();
+
+    // 3. Signature
+    return jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+}</pre></div>
+            `,
+            proTip: `Utilisez <a href="https://jwt.io" target="_blank">jwt.io</a> pour décoder votre token généré et vérifier que le champ "roles" contient bien ["ADMIN"].`,
+            speech: `C'est le cœur du système. On donne un badge valable 1 heure à celui qui connaît le mot de passe.`,
+            child: `Le guichetier vérifie ton nom et te donne le ticket.`
+        },
+        {
+            title: "TP Étape 4 : Les Règles (FilterChain)",
+            section: "TP - Step 4",
+            tech: `
+                <h3 class="tp-header">SecurityConfig</h3>
+                <p>Définissez qui a le droit de faire quoi.</p>
+                <div class="code-wrapper"><pre>
+.authorizeHttpRequests(auth -> auth
+    // Public
+    .requestMatchers("/api/auth/login").permitAll()
+    .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+    .requestMatchers(HttpMethod.GET, "/api/lessons/**").permitAll()
+
+    // Privé
+    .requestMatchers(HttpMethod.POST, "/api/themes").hasRole("ADMIN")
+
+    // Le reste
+    .anyRequest().authenticated()
+)</pre></div>
+                <p class="important-text">N'oubliez pas le <code>JwtAuthenticationConverter</code> pour transformer "ADMIN" en "ROLE_ADMIN".</p>
+            `,
+            proTip: `L'ordre compte ! Si vous mettez <code>anyRequest().authenticated()</code> en premier, tout sera bloqué. Du plus spécifique au plus général.`,
+            speech: `C'est ici qu'on configure les vigiles. On laisse passer tout le monde au guichet, mais on filtre l'entrée des bureaux.`,
+            child: `On met les panneaux "Interdit au public" sur certaines portes.`
+        },
+        {
+            title: "TP Final : Validation",
+            section: "TP - Finish",
+            tech: `
+                <h3 class="tp-header">Protocole de Test</h3>
+                <ol>
+                    <li>
+                        <strong>Login :</strong> POST <code>/api/auth/login</code>
+                        <br>-> Récupérez le token (copiez-le).
+                    </li>
+                    <li>
+                        <strong>Accès Interdit (401) :</strong> Tentez POST <code>/api/themes</code> SANS token.
+                        <br>-> Doit échouer.
+                    </li>
+                    <li>
+                        <strong>Accès Autorisé (201) :</strong> Tentez POST <code>/api/themes</code> AVEC token (Header Authorization: Bearer eyJ...).
+                        <br>-> Doit réussir.
+                    </li>
+                </ol>
+                <p>Si ça marche, poussez sur git ! 🚀</p>
+            `,
+            proTip: `Dans Postman, utilisez l'onglet "Authorization" > Type "Bearer Token" pour coller votre token facilement.`,
+            speech: `C'est le moment de vérité. Si ces 3 étapes passent, vous avez réussi le TP.`,
+            child: `On essaie d'entrer sans ticket (ça bip), puis avec ticket (ça ouvre).`
+        }
+    ];
+
+    // --- LOGIC ---
+    let currentIndex = 0;
+    const container = document.getElementById('slide-container');
+    const countDisplay = document.getElementById('slide-count');
+    const progressBar = document.getElementById('progress-bar');
+    const body = document.body;
+
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose' });
+
+    function init() {
+        renderSlides();
+        showSlide(0);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+            if (e.key === 'p') toggleProjection();
+        });
+    }
+
+    function renderSlides() {
+        container.innerHTML = slides.map((slide, index) => `
+            <div class="slide" id="slide-${index}">
+                <div class="tech-panel">
+                    <span class="badge" style="background:${slide.section.includes('TP') ? '#d35400' : '#8e44ad'}; margin:0 0 15px 0;">${slide.section}</span>
+                    <h2>${slide.title}</h2>
+                    <div>${slide.tech}</div>
+
+                    <div class="pro-tip">
+                        <h4><span class="pro-tip-icon">💡</span> Pro Tip</h4>
+                        <p>${slide.proTip}</p>
+                    </div>
+                </div>
+
+                <div class="notes-panel">
+                    <div class="note-card speech">
+                        <span class="role-badge">🎤 Formateur</span>
+                        <p>${slide.speech}</p>
+                    </div>
+                    <div class="note-card child">
+                        <span class="role-badge">👶 Analogie 5 ans</span>
+                        <p>${slide.child}</p>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // Copy buttons logic
+        document.querySelectorAll('pre').forEach(pre => {
+            const btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.textContent = 'Copier';
+            btn.onclick = () => {
+                navigator.clipboard.writeText(pre.textContent.replace('Copier', ''));
+                btn.textContent = 'Copié !';
+                setTimeout(() => btn.textContent = 'Copier', 2000);
+            };
+            pre.parentElement.appendChild(btn);
+        });
+    }
+
+    async function showSlide(index) {
+        if (index < 0 || index >= slides.length) return;
+
+        const current = document.getElementById(`slide-${currentIndex}`);
+        if(current) current.classList.remove('active');
+
+        currentIndex = index;
+        const next = document.getElementById(`slide-${currentIndex}`);
+        if(next) {
+            next.classList.add('active');
+            const diagrams = next.querySelectorAll('.mermaid');
+            if(diagrams.length > 0) {
+                await mermaid.run({ nodes: diagrams });
+            }
+        }
+
+        countDisplay.textContent = `${currentIndex + 1} / ${slides.length}`;
+        progressBar.style.width = `${((currentIndex + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() { showSlide(currentIndex + 1); }
+    function prevSlide() { showSlide(currentIndex - 1); }
+
+    function toggleProjection() {
+        body.classList.toggle('projection-mode');
+        const btn = document.querySelector('.toggle-mode');
+        btn.textContent = body.classList.contains('projection-mode')
+            ? "📝 Mode Formateur"
+            : "📽️ Mode Projection";
+    }
+
+    init();
+</script>
+</body>
+</html>

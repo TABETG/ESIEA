@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Class: Spring Boot - Semaine 3 (Microservices & Cloud)</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #2980b9; /* Bleu pour Microservices */
+            --tp-color: #d35400; /* Orange pour TP */
+            --eval-color: #c0392b; /* Rouge pour Eval */
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #c0392b;
+            --bg-color: #f4f7f6;
+            --text-color: #2c3e50;
+            --code-bg: #282c34;
+            --code-text: #abb2bf;
+            --pro-tip-bg: #eaf2f8;
+            --pro-tip-border: #2980b9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-size: 18px;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: white;
+            padding: 15px 30px;
+            border-bottom: 4px solid var(--accent-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        h1 { font-size: 1.6rem; color: var(--primary-color); font-weight: 800; }
+        .badge {
+            background: var(--accent-color); color: white;
+            padding: 5px 10px; border-radius: 6px; font-size: 0.9rem; text-transform: uppercase;
+            margin-left: 10px; vertical-align: middle; font-weight: bold;
+        }
+
+        .controls button {
+            padding: 10px 20px;
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .controls button:hover { background: #f8f9fa; border-color: #bbb; transform: translateY(-1px); }
+        .controls button.primary { background: var(--primary-color); color: white; border: none; }
+        .controls button.toggle-mode { background: #fff0f0; color: var(--danger-color); border-color: #fadbd8; }
+
+        /* --- MAIN --- */
+        #slide-container {
+            flex-grow: 1;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto;
+        }
+
+        .slide {
+            background: white;
+            width: 100%;
+            max-width: 1600px;
+            min-height: 80vh;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex; /* Flex par défaut, contenu injecté via JS */
+            flex-direction: row;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- CONTENT AREAS --- */
+        .tech-panel {
+            flex: 2.5;
+            padding: 50px 60px;
+            overflow-y: auto;
+            border-right: 1px solid #eee;
+        }
+
+        .notes-panel {
+            flex: 0.8;
+            background: #fafbfc;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #e1e4e8;
+            min-width: 350px;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h2 { font-size: 2.8rem; margin-bottom: 30px; color: var(--primary-color); letter-spacing: -1px; line-height: 1.1; }
+        h3 { font-size: 1.6rem; margin: 35px 0 20px 0; color: var(--accent-color); display: flex; align-items: center; }
+        h3::before { content: ''; display: inline-block; width: 8px; height: 32px; background: var(--accent-color); margin-right: 15px; border-radius: 4px; }
+
+        p, li { line-height: 1.6; font-size: 1.25rem; margin-bottom: 12px; color: #444; }
+        ul, ol { margin-left: 30px; }
+        li { margin-bottom: 10px; }
+
+        strong { color: var(--primary-color); font-weight: 800; }
+        .important-text { color: var(--danger-color); font-weight: bold; background: #fff0f0; padding: 0 5px; border-radius: 4px; }
+
+        /* Headers spécifiques */
+        .tp-header { color: var(--tp-color) !important; }
+        .tp-header::before { background: var(--tp-color) !important; }
+        .eval-header { color: var(--eval-color) !important; }
+        .eval-header::before { background: var(--eval-color) !important; }
+
+        /* --- CODE BLOCKS --- */
+        .code-wrapper { position: relative; margin-top: 20px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-radius: 10px; }
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 25px;
+            border-radius: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            border: 1px solid #3e4451;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .copy-btn:hover { background: rgba(255,255,255,0.3); }
+
+        /* --- MERMAID DIAGRAMS --- */
+        .mermaid {
+            margin: 30px 0;
+            text-align: center;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        /* --- SPECIAL BLOCKS --- */
+        .pro-tip {
+            margin-top: 40px;
+            background: var(--pro-tip-bg);
+            border-left: 6px solid var(--pro-tip-border);
+            padding: 25px;
+            border-radius: 0 10px 10px 0;
+        }
+        .pro-tip h4 { color: var(--accent-color); margin-bottom: 10px; font-size: 1.3rem; display: flex; align-items: center; }
+        .pro-tip p { font-size: 1.15rem; margin: 0; }
+
+        .note-card { padding: 25px; margin-bottom: 20px; border-radius: 12px; font-size: 1.1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+        .speech { background: #fffde7; border: 2px solid #fff59d; }
+        .child { background: #e3f2fd; border: 2px solid #90caf9; margin-top: auto; }
+
+        .role-badge {
+            display: inline-block; font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
+            padding: 4px 10px; border-radius: 20px; margin-bottom: 12px; letter-spacing: 0.5px;
+        }
+        .speech .role-badge { background: #f1c40f; color: #5d4037; }
+        .child .role-badge { background: #3498db; color: white; }
+
+        /* --- PROJECTION MODE --- */
+        body.projection-mode .notes-panel { display: none; }
+        body.projection-mode .tech-panel { flex: 1; border: none; padding: 60px 100px; }
+        body.projection-mode h2 { font-size: 3.5rem; }
+        body.projection-mode p, body.projection-mode li { font-size: 1.6rem; }
+        body.projection-mode pre { font-size: 1.4rem; }
+
+        /* --- PROGRESS --- */
+        .progress { height: 8px; background: #eee; width: 100%; position: fixed; top: 0; left: 0; z-index: 200; }
+        .bar { height: 100%; background: var(--success-color); width: 0%; transition: width 0.3s; }
+
+        /* Helper class for images tags in prompt */
+        .img-placeholder { display: none; }
+
+    </style>
+</head>
+<body>
+
+<div class="progress"><div class="bar" id="progress-bar"></div></div>
+
+<header>
+    <div>
+        <h1>Master Class Spring Boot <span class="badge">Semaine 3</span></h1>
+    </div>
+    <div class="controls">
+        <button onclick="toggleProjection()" class="toggle-mode" title="Masquer les notes">📽️ Mode Projection</button>
+        <button onclick="prevSlide()">❮ Précédent</button>
+        <span id="slide-count" style="margin: 0 20px; font-weight: bold; font-variant-numeric: tabular-nums; font-size: 1.2rem;"></span>
+        <button onclick="nextSlide()" class="primary">Suivant ❯</button>
+    </div>
+</header>
+
+<div id="slide-container">
+</div>
+
+<script>
+    // Configuration Mermaid
+    mermaid.initialize({ startOnLoad: false, theme: 'default' });
+
+    // --- CONTENT DATA ---
+    const slides = [
+        // ==========================================
+        // PARTIE 1 : COURS (MATIN)
+        // ==========================================
+        {
+            title: "Objectif de la matinée (Microservices)",
+            section: "Cours 3",
+            tech: `
+                <h3>Livrables attendus en TP (Aprem)</h3>
+                <ul>
+                    <li><strong>3 Services + Infra :</strong> Catalog, Auth, Progress + Gateway + Discovery.</li>
+                    <li><strong>Communication :</strong> Feign (Sync) et Kafka (Async).</li>
+                    <li><strong>Résilience :</strong> Timeouts, Circuit Breaker, Idempotence.</li>
+                    <li><strong>Performance :</strong> Redis Cache.</li>
+                    <li><strong>WebFlux :</strong> 1 endpoint SSE (Server-Sent Events).</li>
+                    <li><strong>Tests :</strong> Testcontainers (Postgres).</li>
+                </ul>
+            `,
+            proTip: `C'est le sommet de la formation. On connecte tout. La complexité n'est pas dans le code Java, mais dans l'interaction entre les briques.`,
+            speech: `Ce matin, on voit l’architecture microservices et les “briques” qui vont ensemble : discovery, gateway, communication inter-services, résilience, cache, messaging, WebFlux et tests. L’après-midi on construit tout en TP.`,
+            child: `On prépare le plan d’une grande ville : les routes, le GPS, les règles de circulation, et comment éviter les embouteillages.`
+        },
+        {
+            title: "Pourquoi Microservices ? (et quand NE PAS en faire)",
+            section: "Architecture",
+            tech: `
+
+
+[Image of monolithic architecture versus microservices diagram]
+
+                <table style="width:100%; border-collapse: collapse; margin-bottom: 20px;">
+                    <tr>
+                        <td style="padding:15px; background:#e8f8f5; border:1px solid #ddd; width:50%;">
+                            <h4 style="color:#27ae60">✅ Bons cas</h4>
+                            <ul>
+                                <li>Domaines métiers séparables (Catalog vs Auth).</li>
+                                <li>Besoins de scaling indépendants.</li>
+                                <li>Équipes autonomes (Squads).</li>
+                                <li>Résilience (Limiter l'effet domino).</li>
+                            </ul>
+                        </td>
+                        <td style="padding:15px; background:#fadbd8; border:1px solid #ddd;">
+                            <h4 style="color:#c0392b">❌ Mauvais cas</h4>
+                            <ul>
+                                <li>Petite application simple.</li>
+                                <li>Équipe unique de 1-3 devs.</li>
+                                <li>Pas de culture DevOps / Observabilité.</li>
+                                <li>Complexité inutile (Coût réseau).</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </table>
+            `,
+            proTip: `Un "Monolithe Distribué" est pire qu'un Monolithe tout court. Si vous devez déployer 3 services en même temps pour une feature, vous avez raté votre découpage.`,
+            speech: `Microservices = utile quand on a des équipes, des domaines différents, du scaling, et des déploiements indépendants. Mais ça coûte cher en complexité.`,
+            child: `Microservices = plusieurs petites boutiques spécialisées au lieu d’un grand supermarché. C'est bien si tu as beaucoup de clients, mais c'est pénible s'il faut faire la queue 3 fois.`
+        },
+        {
+            title: "Règle d'or : Database per Service",
+            section: "Data",
+            tech: `
+                <h3>Le principe inviolable</h3>
+                <ul>
+                    <li>Chaque service possède sa propre base de données (ou son schéma).</li>
+                    <li><strong>Interdit :</strong> <code>progress-service</code> ne doit JAMAIS faire de \`JOIN\` sur les tables de <code>catalog-service</code>.</li>
+                </ul>
+                <h3>Comment accéder aux données des autres ?</h3>
+                <ol>
+                    <li><strong>API (Synchrone) :</strong> Appel Feign (GET /lessons/{id}).</li>
+                    <li><strong>Events (Asynchrone) :</strong> Écouter Kafka et dupliquer la donnée nécessaire (Event sourcing / CQRS light).</li>
+                </ol>
+            `,
+            proTip: `Si vous partagez la DB, vous avez un monolithe avec de la latence réseau. C'est le pire des deux mondes.`,
+            speech: `La règle qui évite 90% des erreurs : pas de DB partagée. Si le service Catalog change sa structure de table, ça ne doit pas faire planter Progress.`,
+            child: `Chaque boutique a sa propre caisse enregistreuse. Le boulanger ne va pas piocher dans la caisse du boucher.`
+        },
+        {
+            title: "Fil rouge : Architecture Cible EduCatalog",
+            section: "Architecture",
+            tech: `
+                <div class="mermaid">
+                    graph TD
+                    Client[Client (Web/Mobile)] --> GW[Gateway Service :8080]
+
+                    subgraph Infra
+                        Discovery[Eureka Server :8761]
+                    end
+
+                    subgraph Services
+                        GW --> Auth[Auth Service :8081]
+                        GW --> Catalog[Catalog Service :8082]
+                        GW --> Progress[Progress Service :8083]
+                    end
+
+                    Auth -.-> Discovery
+                    Catalog -.-> Discovery
+                    Progress -.-> Discovery
+                    GW -.-> Discovery
+
+                    Progress -->|Feign (Sync)| Catalog
+                    Catalog -->|Kafka (Async)| Progress
+
+                    style GW fill:#d4ac0d,stroke:#f1c40f
+                    style Discovery fill:#8e44ad,color:white
+                    style Services fill:#eaf2f8,stroke:#3498db
+                </div>
+            `,
+            proTip: `Regardez bien le flux. Le client ne parle JAMAIS aux services en direct. Il ne connaît que la Gateway.`,
+            speech: `On découpe EduCatalog en 3 services + 2 briques techniques (Gateway et Eureka).`,
+            child: `Tu passes toujours par le grand hall d'accueil (Gateway) qui t’oriente vers le bon guichet.`
+        },
+        {
+            title: "Eureka (Service Discovery)",
+            section: "Infra",
+            tech: `
+                <h3>L'annuaire des services</h3>
+                <p>Dans un cloud, les adresses IP changent tout le temps. On ne peut pas hardcoder <code>http://192.168.1.50</code>.</p>
+                <ul>
+                    <li><strong>Enregistrement :</strong> Au démarrage, chaque service dit "Coucou, je suis CATALOG-SERVICE, mon IP est X".</li>
+                    <li><strong>Découverte :</strong> Quand la Gateway veut parler à Catalog, elle demande à Eureka "Où est CATALOG-SERVICE ?".</li>
+                </ul>
+            `,
+            proTip: `En production (Kubernetes), on utilise souvent le DNS interne de K8s (CoreDNS) plutôt qu'Eureka. Mais Eureka reste très pédagogique et utilisé hors-K8s.`,
+            speech: `Eureka, c’est un annuaire téléphonique. On n'appelle pas le numéro, on appelle le nom "Pizzeria", et l'annuaire nous connecte.`,
+            child: `C’est comme un panneau à l'entrée du centre commercial qui te dit où se trouve chaque magasin.`
+        },
+        {
+            title: "API Gateway : Le portier",
+            section: "Infra",
+            tech: `
+
+
+[Image of api gateway pattern architecture]
+
+                <h3>Ce qu'elle FAIT ✅</h3>
+                <ul>
+                    <li><strong>Routage :</strong> <code>/api/catalog/**</code> → <code>lb://catalog-service</code></li>
+                    <li><strong>Sécurité :</strong> Vérification basique du token, Rate Limiting.</li>
+                    <li><strong>Transversal :</strong> Logs, Correlation ID.</li>
+                </ul>
+                <h3>Ce qu'elle ne fait PAS ❌</h3>
+                <ul>
+                    <li><strong>Logique Métier :</strong> Pas de calculs, pas de règles business complexe.</li>
+                </ul>
+            `,
+            proTip: `Utilisez <strong>Spring Cloud Gateway</strong> (réactif, basé sur Netty), pas Zuul 1 (déprécié et bloquant).`,
+            speech: `La gateway route, sécurise et protège. Mais attention : si vous mettez du code métier dedans, vous recréez un monolithe.`,
+            child: `Le hall d’entrée indique la direction, il ne fait pas le travail du guichetier.`
+        },
+        {
+            title: "Contrats API & Stabilité",
+            section: "Best Practices",
+            tech: `
+                <h3>DTO Public vs Interne</h3>
+                <p>Si vous changez le DTO interne de Catalog, l'API externe ne doit pas casser.</p>
+                <ul>
+                    <li><strong>Règle :</strong> Les ajouts sont rétro-compatibles. Les suppressions sont des "Breaking Changes".</li>
+                    <li><strong>Versioning :</strong> Si gros changement, on crée <code>/api/v2/lessons</code>.</li>
+                </ul>
+            `,
+            proTip: `Un bon réflexe : Créez des DTOs spécifiques pour les échanges inter-services. Ne réutilisez pas aveuglément les DTOs que vous envoyez au Frontend.`,
+            speech: `La difficulté en microservices, c'est que si tu changes une prise, tu dois vérifier que tous les autres services peuvent encore se brancher.`,
+            child: `Si tu changes la forme des briques Lego, tes amis ne peuvent plus construire avec toi.`
+        },
+        {
+            title: "Feign : Client HTTP Déclaratif",
+            section: "Communication",
+            tech: `
+                <h3>Fini le RestTemplate manuel</h3>
+                <div class="code-wrapper"><pre>
+@FeignClient(name = "catalog-service", path = "/api/lessons")
+public interface CatalogClient {
+
+    @GetMapping("/{id}")
+    LessonDto getLesson(@PathVariable UUID id);
+
+    // DTO local au client (pas de dépendance partagée !)
+    record LessonDto(UUID id, String title, String theme) {}
+}</pre><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+                <ul>
+                    <li><code>name</code> : Nom du service dans Eureka (Load Balancing automatique).</li>
+                    <li>Interface simple, implémentation générée par Spring au runtime.</li>
+                </ul>
+            `,
+            proTip: `Ne partagez PAS une librairie de DTOs ("commons-jar") entre tous vos services. Copiez la classe DTO. Oui, duplication = découplage.`,
+            speech: `Feign évite d’écrire du code technique répétitif. Tu écris une interface, c’est tout.`,
+            child: `Au lieu d’écrire une lettre complète avec l'adresse à chaque fois, tu as un bouton direct "Appeler Catalog".`
+        },
+        {
+            title: "Résilience : Circuit Breaker",
+            section: "Patterns",
+            tech: `
+                <h3>Éviter l'effet domino</h3>
+                <div class="mermaid">
+                    sequenceDiagram
+                        participant P as Progress
+                        participant CB as CircuitBreaker
+                        participant C as Catalog
+
+                        P->>CB: Call getLesson()
+                        CB->>C: HTTP Request
+                        Note right of C: 🐢 Lent / Down
+                        C--xCB: Timeout (1s)
+                        CB-->>P: Fallback Response
+
+                        Note over CB: Après N échecs -> OPEN
+                        P->>CB: Call getLesson()
+                        CB-->>P: Fallback (Immédiat, pas d'appel réseau)
+                </div>
+            `,
+            proTip: `Toujours définir un <strong>Timeout</strong> (ex: 1s). Mieux vaut une erreur rapide qu'un thread bloqué pendant 30s.`,
+            speech: `Si Catalog est en panne, Progress ne doit pas planter. Il doit dire "Info indisponible" et continuer à fonctionner.`,
+            child: `Si ton ami ne répond pas au téléphone après 5 sonneries, tu raccroches. Tu ne restes pas l'oreille collée au combiné toute la journée.`
+        },
+        {
+            title: "Config Feign : Timeouts & Fallback",
+            section: "Code",
+            tech: `
+                <div class="code-wrapper"><pre>
+# application.yml
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 1000 # 1s max pour se connecter
+        readTimeout: 1500    # 1.5s max pour attendre la réponse
+
+# Java
+@CircuitBreaker(name="catalog", fallbackMethod="fallback")
+public LessonDto load(UUID id){
+    return catalogClient.getLesson(id);
+}
+
+public LessonDto fallback(UUID id, Throwable ex){
+    return new LessonDto(id, "Titre indisponible", "Inconnu");
+}</pre><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+            `,
+            proTip: `Le fallback doit être léger ! Pas d'appel réseau ni de calcul complexe dans un fallback.`,
+            speech: `Configuration YAML obligatoire. Le fallback est la méthode de secours exécutée si l'appel échoue.`,
+            child: `Plan B : Si la boulangerie est fermée, je mange des biscottes (Fallback). Je ne meurs pas de faim.`
+        },
+        {
+            title: "Sécurité : JWT RS256 (Asymétrique)",
+            section: "Security",
+            tech: `
+                <div class="mermaid">
+                    graph LR
+                    Auth[Auth Service] -- Signe (Clé Privée) --> JWT
+                    JWT -- Envoyé --> Client
+                    Client -- Bearer Token --> Catalog[Catalog Service]
+                    Catalog -- Vérifie (Clé Publique) --> OK
+
+                    style Auth fill:#e74c3c,color:white
+                    style Catalog fill:#3498db,color:white
+                </div>
+                <ul>
+                    <li><strong>HS256 (Symétrique) :</strong> Tout le monde a le secret. Dangereux en microservices.</li>
+                    <li><strong>RS256 (Asymétrique) :</strong>
+                        <ul>
+                            <li><strong>Auth :</strong> Seul à posséder la clé <em>Privée</em> (Signature).</li>
+                            <li><strong>Autres :</strong> Ont la clé <em>Publique</em> (Validation).</li>
+                        </ul>
+                    </li>
+                </ul>
+            `,
+            proTip: `Les services peuvent récupérer la clé publique via un endpoint JWK Set exposé par le service Auth, ou via configuration statique.`,
+            speech: `En microservices, on évite de partager un mot de passe (secret HS256) entre 10 services. On préfère une signature officielle que tout le monde peut vérifier (RS256).`,
+            child: `Le directeur a le tampon officiel (Clé Privée). N'importe qui peut regarder le tampon pour voir s'il est vrai, mais personne d'autre ne peut tamponner.`
+        },
+        {
+            title: "Redis Cache : Accélérer les lectures",
+            section: "Performance",
+            tech: `
+                <h3>Quand utiliser le cache ?</h3>
+                <p>Idéal pour les données lues souvent, modifiées rarement (ex: liste des thèmes, détails d'une leçon).</p>
+                <div class="code-wrapper"><pre>
+@Cacheable(value = "lessons", key = "#id")
+public LessonDto getLesson(UUID id) {
+    // Appel DB coûteux
+    return repository.findById(id)...
+}</pre><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+                <ul>
+                    <li><strong>TTL (Time To Live) :</strong> Durée de vie (ex: 10 min).</li>
+                    <li><strong>Eviction :</strong> Supprimer du cache quand la donnée change.</li>
+                </ul>
+            `,
+            proTip: `Le cache est la drogue douce de l'architecte. Ça résout les problèmes de perf, mais ça crée des problèmes de cohérence (données périmées).`,
+            speech: `Redis est une mémoire ultra-rapide. On y stocke les résultats pour ne pas refaire le calcul à chaque fois.`,
+            child: `Au lieu de courir à la bibliothèque (DB) à chaque question, tu gardes le livre ouvert sur ton bureau (Redis).`
+        },
+        {
+            title: "Messaging Kafka : Découplage Temporel",
+            section: "Async",
+            tech: `
+
+                <div class="mermaid">
+                    graph TD
+                    subgraph Synchrone
+                    A[Service A] -- Feign (Attend réponse) --> B[Service B]
+                    end
+
+                    subgraph Asynchrone
+                    C[Service C] -- Event (Oublie) --> K((Kafka))
+                    K --> D[Service D]
+                    end
+
+                    style A fill:#fadbd8
+                    style C fill:#d5f5e3
+                </div>
+                <ul>
+                    <li><strong>Feign (Sync) :</strong> J'ai besoin de la réponse tout de suite. Si B est down, A est bloqué/dégradé.</li>
+                    <li><strong>Kafka (Async) :</strong> Je notifie que quelque chose s'est passé ("LessonPublished"). D traitera quand il pourra.</li>
+                </ul>
+            `,
+            proTip: `Kafka n'est pas juste une queue, c'est un journal (Log). Les messages persistent.`,
+            speech: `Feign = appel téléphonique. Kafka = Email ou Slack. On n'est pas obligé de répondre dans la seconde.`,
+            child: `Appel (Feign) : "Allô maman, je suis où ?". SMS (Kafka) : "Je suis bien arrivé".`
+        },
+        {
+            title: "Idempotence : Le concept critique",
+            section: "Reliability",
+            tech: `
+                <h3>Un message peut arriver 2 fois !</h3>
+                <p>En réseau distribué, "Exactly Once" est quasi impossible. On a souvent "At Least Once".</p>
+                <div class="mermaid">
+                    sequenceDiagram
+                        Kafka->>Consumer: Event (ID: 123)
+                        Consumer->>Redis: SetIfAbsent("processed:123")
+                        Redis-->>Consumer: True (Nouveau)
+                        Consumer->>DB: Traitement Métier...
+
+                        Kafka->>Consumer: Event (ID: 123) [Doublon]
+                        Consumer->>Redis: SetIfAbsent("processed:123")
+                        Redis-->>Consumer: False (Déjà vu)
+                        Consumer-->>Kafka: Ack (Je l'ignore)
+                </div>
+            `,
+            proTip: `L'idempotence doit être gérée côté Consumer. Utiliser Redis ou une table unique en DB pour stocker les IDs traités.`,
+            speech: `Si je reçois deux fois l'ordre "Payer 10€", je ne dois débiter le compte qu'une seule fois. C'est ça l'idempotence.`,
+            child: `Si le facteur te donne deux fois le même journal par erreur, tu ne le lis pas deux fois.`
+        },
+        {
+            title: "WebFlux : Programmation Réactive",
+            section: "Reactive",
+            tech: `
+                <h3>Flux vs Mono</h3>
+                <ul>
+                    <li><code>Mono&lt;T&gt;</code> : 0 ou 1 item (comme Optional asynchrone).</li>
+                    <li><code>Flux&lt;T&gt;</code> : 0 à N items (Stream infini possible).</li>
+                </ul>
+                <h3>Use Case : SSE (Server-Sent Events)</h3>
+                <div class="code-wrapper"><pre>
+@GetMapping(value="/stream", produces=MediaType.TEXT_EVENT_STREAM_VALUE)
+public Flux&lt;String&gt; stream() {
+    return Flux.interval(Duration.ofSeconds(1))
+               .map(i -> "tick-" + i);
+}</pre><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+            `,
+            proTip: `Ne mélangez pas JDBC (bloquant) et WebFlux (non-bloquant) sans précaution. C'est le piège classique.`,
+            speech: `WebFlux permet de garder une connexion ouverte pour envoyer des données en temps réel (streaming) sans bloquer un thread par utilisateur.`,
+            child: `C'est comme une radio : une fois allumée, tu reçois la musique en continu.`
+        },
+        {
+            title: "Tests Avancés : Testcontainers",
+            section: "Quality",
+            tech: `
+                <h3>Fini H2, place au Réalisme</h3>
+                <p>Testcontainers lance de vrais Docker (Postgres, Redis, Kafka) pendant les tests JUnit.</p>
+                <div class="code-wrapper"><pre>
+@Testcontainers
+@SpringBootTest
+class CatalogIT {
+    @Container
+    static PostgreSQLContainer&lt;?&gt; postgres =
+        new PostgreSQLContainer&lt;&gt;("postgres:15");
+
+    @Test
+    void shouldCreateLesson() { ... }
+}</pre><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+            `,
+            proTip: `C'est un peu plus lent au démarrage, mais ça garantit que votre SQL marche vraiment sur Postgres (pas de surprise "H2 only").`,
+            speech: `On teste dans des conditions réelles. Si ça marche ici, ça marchera en prod.`,
+            child: `Au lieu de jouer au foot avec une balle en mousse, on s'entraîne avec un vrai ballon.`
+        },
+
+        // ==========================================
+        // PARTIE 2 : TP (APRÈS-MIDI)
+        // ==========================================
+        {
+            title: "TP 3 : La Mission (Capstone)",
+            section: "TP Noté",
+            tech: `
+                <h3 class="tp-header">Architecture à monter</h3>
+                <ul>
+                    <li><strong>Discovery :</strong> Port 8761 (Eureka).</li>
+                    <li><strong>Gateway :</strong> Port 8080 (Point d'entrée).</li>
+                    <li><strong>Auth Service :</strong> Port 8081 (JWT RS256).</li>
+                    <li><strong>Catalog Service :</strong> Port 8082 (Postgres).</li>
+                    <li><strong>Progress Service :</strong> Port 8083 (Mongo ou Postgres).</li>
+                </ul>
+                <p class="important-text">⏰ Temps imparti : 3h30</p>
+            `,
+            proTip: `Commencez par l'Infra (Eureka + Gateway). Sans ça, rien ne communique.`,
+            speech: `Vous avez les briques, maintenant construisez la maison. Commencez par les fondations.`,
+            child: `À toi de jouer !`
+        },
+        {
+            title: "Étape 1 : Infra & Gateway",
+            section: "TP - Step 1",
+            tech: `
+                <ol>
+                    <li>Créer <code>discovery-service</code> (depuis start.spring.io : Eureka Server).</li>
+                    <li>Créer <code>gateway-service</code> (Spring Cloud Gateway, Eureka Client).</li>
+                    <li>Configurer la Gateway pour router <code>/api/catalog/*</code> vers le service.</li>
+                </ol>
+                <div class="code-wrapper"><pre>
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: catalog
+          uri: lb://catalog-service
+          predicates:
+            - Path=/api/catalog/**</pre><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+            `,
+            proTip: `Testez immédiatement si la gateway voit Eureka (logs au démarrage).`,
+            speech: `Premier milestone : réussir à faire passer une requête par la gateway.`,
+            child: `Installe le panneau de direction.`
+        },
+        {
+            title: "Étape 2 : Communication Sync (Feign)",
+            section: "TP - Step 2",
+            tech: `
+                <h3 class="tp-header">Le besoin</h3>
+                <p>Quand on demande "Mes progrès" au ProgressService, il a besoin des titres des leçons (stockés dans Catalog).</p>
+                <ol>
+                    <li>Dans <code>progress-service</code>, activer <code>@EnableFeignClients</code>.</li>
+                    <li>Créer l'interface <code>CatalogClient</code>.</li>
+                    <li>Injecter le client et l'utiliser pour enrichir le DTO de retour.</li>
+                </ol>
+            `,
+            proTip: `N'oubliez pas de gérer le cas où Catalog est vide ou renvoie 404.`,
+            speech: `Connectez Progress à Catalog. C'est votre premier appel inter-service.`,
+            child: `Le service Progrès appelle le service Catalogue pour savoir comment s'appelle la leçon N°1.`
+        },
+        {
+            title: "Étape 3 : Communication Async (Kafka)",
+            section: "TP - Step 3",
+            tech: `
+                <h3 class="tp-header">Le besoin</h3>
+                <p>Quand une nouvelle leçon est créée dans Catalog, Progress doit créer un compteur à 0 pour tous les utilisateurs.</p>
+                <ol>
+                    <li><strong>Catalog (Producer) :</strong> <code>kafkaTemplate.send("lessons", event)</code>.</li>
+                    <li><strong>Progress (Consumer) :</strong> <code>@KafkaListener(topics = "lessons")</code>.</li>
+                </ol>
+            `,
+            proTip: `Utilisez Docker Compose pour lancer Zookeeper + Kafka facilement.`,
+            speech: `Maintenant, faites réagir Progress aux événements de Catalog sans qu'ils se parlent directement.`,
+            child: `Catalog envoie une lettre pour dire "Nouvelle leçon !".`
+        },
+        {
+            title: "Critères d'évaluation",
+            section: "Évaluation",
+            tech: `
+                <table style="width:100%; text-align: left;">
+                    <tr class="eval-header"><th>Critère</th><th>Points</th></tr>
+                    <tr><td>Architecture (Eureka, Gateway, 3 services)</td><td>⭐⭐⭐⭐</td></tr>
+                    <tr><td>Communication Feign fonctionnelle</td><td>⭐⭐⭐</td></tr>
+                    <tr><td>Kafka (Producer + Consumer)</td><td>⭐⭐⭐⭐</td></tr>
+                    <tr><td>Resilience (Circuit Breaker implémenté)</td><td>⭐⭐</td></tr>
+                    <tr><td>Code Clean & Tests (au moins 1 IT)</td><td>⭐⭐</td></tr>
+                </table>
+                <br>
+                <h3 style="color:var(--success-color)">Bonus</h3>
+                <ul>
+                    <li>Monitoring (Actuator + Zipkin/Jaeger).</li>
+                    <li>Documentation OpenAPI (Swagger) agrégée sur la Gateway.</li>
+                </ul>
+            `,
+            proTip: `Un code qui ne compile pas = 0. Une architecture qui tourne partiellement vaut plus qu'une architecture parfaite sur papier.`,
+            speech: `Voici comment vous serez notés. Priorisez les gros points (Architecture et Kafka).`,
+            child: `C'est l'heure du bulletin !`
+        }
+    ];
+
+    // --- LOGIC ---
+    let currentSlideIndex = 0;
+    const container = document.getElementById('slide-container');
+    const progressBar = document.getElementById('progress-bar');
+    const slideCount = document.getElementById('slide-count');
+
+    function renderSlide(index) {
+        if (index < 0 || index >= slides.length) return;
+
+        currentSlideIndex = index;
+        const slide = slides[index];
+
+        // Update UI info
+        slideCount.textContent = `${index + 1} / ${slides.length}`;
+        const progressPercent = ((index + 1) / slides.length) * 100;
+        progressBar.style.width = `${progressPercent}%`;
+
+        // Generate HTML
+        const html = `
+            <div class="slide active">
+                <div class="tech-panel">
+                    <span class="role-badge" style="background:#eee; color:#555;">${slide.section}</span>
+                    <h2>${slide.title}</h2>
+                    ${slide.tech}
+                </div>
+                <div class="notes-panel">
+                    <div class="note-card pro-tip">
+                        <h4>💡 Pro Tip</h4>
+                        <p>${slide.proTip}</p>
+                    </div>
+                    <div class="note-card speech">
+                        <span class="role-badge">🎤 Speaker</span>
+                        <p>${slide.speech}</p>
+                    </div>
+                    <div class="note-card child">
+                        <span class="role-badge">👶 ELI5</span>
+                        <p>${slide.child}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        container.innerHTML = html;
+
+        // Re-run Mermaid
+        mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+    }
+
+    function nextSlide() {
+        if (currentSlideIndex < slides.length - 1) {
+            renderSlide(currentSlideIndex + 1);
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlideIndex > 0) {
+            renderSlide(currentSlideIndex - 1);
+        }
+    }
+
+    function toggleProjection() {
+        document.body.classList.toggle('projection-mode');
+        const btn = document.querySelector('.toggle-mode');
+        if (document.body.classList.contains('projection-mode')) {
+            btn.innerHTML = "📝 Mode Notes";
+            btn.style.color = "var(--primary-color)";
+            btn.style.background = "#eaf2f8";
+        } else {
+            btn.innerHTML = "📽️ Mode Projection";
+            btn.style.color = "var(--danger-color)";
+            btn.style.background = "#fff0f0";
+        }
+    }
+
+    function copyCode(btn) {
+        const pre = btn.previousElementSibling;
+        const code = pre.innerText;
+        navigator.clipboard.writeText(code).then(() => {
+            const originalText = btn.innerText;
+            btn.innerText = "Copié !";
+            btn.style.background = "#27ae60";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = "";
+            }, 2000);
+        });
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Init
+    renderSlide(0);
+
+</script>
+</body>
+</html>
